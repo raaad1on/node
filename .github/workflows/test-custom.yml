@@ -1,0 +1,43 @@
+name: Custom blackhole contract
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  blackhole-statuscode:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out node
+        uses: actions/checkout@v4
+
+      - name: Check Dockerfile pins custom Xray
+        run: |
+          grep -q 'ARG XRAY_CORE_VERSION=v26.12.22-custom.2' docker/Dockerfile
+          grep -q 'ARG UPSTREAM_REPO=raaad1on' docker/Dockerfile
+
+      - name: Check out custom Xray
+        uses: actions/checkout@v4
+        with:
+          repository: raaad1on/Xray-core
+          ref: v26.12.22-custom.2
+          path: xray-core
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: xray-core/go.mod
+
+      - name: Test custom blackhole contract
+        working-directory: xray-core
+        run: go test ./infra/conf ./proxy/blackhole ./core -count=1 -timeout 120s
+
+      - name: Build Xray
+        working-directory: xray-core
+        run: CGO_ENABLED=0 go build -o "$GITHUB_WORKSPACE/xray" -trimpath -buildvcs=false ./main
+
+      - name: Smoke test blackhole 204
+        run: |
+          chmod +x scripts/smoke-blackhole-204.sh
+          XRAY_BIN="$GITHUB_WORKSPACE/xray" scripts/smoke-blackhole-204.sh
