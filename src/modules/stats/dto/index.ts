@@ -4,6 +4,7 @@ export * from './get-combined-stats.dto';
 export * from './get-geocheck.dto';
 export * from './get-inbound-stats.dto';
 export * from './get-outbound-stats.dto';
+export * from './get-observatory.dto';
 export * from './get-system-stats.dto';
 export * from './get-user-online-status.dto';
 export * from './get-users-ip-list.dto';

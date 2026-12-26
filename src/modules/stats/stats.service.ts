@@ -6,9 +6,11 @@ import { InjectXtls } from '@remnawave/xtls-sdk-nestjs';
 
 import { fail, ok, TResult } from '@common/types';
 import { getSystemStats } from '@common/utils/get-system-stats';
+import { fetchObservatorySnapshot, resolveMetricsDebugVarsUrl } from '@common/utils/observatory';
 import { ERRORS } from '@libs/contracts/constants';
 
 import { GetTorrentBlockerReportsCountQuery } from '../_plugin/queries/get-torrent-blocker-reports-count';
+import { InternalService } from '../internal/internal.service';
 import { GetInterfaceStatsQuery } from '../network-stats/queries/get-interface-stats/get-interface-stats.query';
 import { IGetUserOnlineStatusRequest } from './interfaces';
 import {
@@ -17,6 +19,7 @@ import {
     GetCombinedStatsResponseModel,
     GetInboundStatsResponseModel,
     GetOutboundStatsResponseModel,
+    GetObservatoryResponseModel,
     GetSystemStatsResponseModel,
     GetUserIpListResponseModel,
     GetUserOnlineStatusResponseModel,
@@ -29,6 +32,7 @@ export class StatsService {
     constructor(
         @InjectXtls() private readonly xtlsSdk: XtlsApi,
         private readonly queryBus: QueryBus,
+        private readonly internalService: InternalService,
     ) {}
     private readonly logger = new Logger(StatsService.name);
 
@@ -88,6 +92,26 @@ export class StatsService {
                 isOk: false,
                 ...ERRORS.FAILED_TO_GET_SYSTEM_STATS,
             };
+        }
+    }
+
+    public async getObservatory(): Promise<TResult<GetObservatoryResponseModel>> {
+        try {
+            const config = await this.internalService.getXrayConfig();
+            const url = resolveMetricsDebugVarsUrl(
+                Object.keys(config).length === 0 ? null : config,
+            );
+            const snapshot = await fetchObservatorySnapshot(url, { timeoutMs: 5000 });
+
+            return ok(new GetObservatoryResponseModel(snapshot.collectedAt, snapshot.outbounds));
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : ERRORS.FAILED_TO_GET_OBSERVATORY.message;
+            this.logger.error(message);
+            return fail({
+                ...ERRORS.FAILED_TO_GET_OBSERVATORY,
+                message,
+            });
         }
     }
 

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, UseFilters, UseGuards } from '@nestjs/common';
 
-import { JwtDefaultGuard } from '@common/guards/jwt-guards';
 import { HttpExceptionFilter } from '@common/exception';
+import { JwtDefaultGuard } from '@common/guards/jwt-guards';
 import { errorHandler } from '@common/helpers';
 import { STATS_CONTROLLER, STATS_ROUTES } from '@libs/contracts/api/controllers/stats';
 
@@ -18,6 +18,7 @@ import {
     GetInboundStatsResponseDto,
     GetOutboundStatsRequestDto,
     GetOutboundStatsResponseDto,
+    GetObservatoryResponseDto,
     GetSystemStatsResponseDto,
     GetUserOnlineStatusRequestDto,
     GetUserOnlineStatusResponseDto,
@@ -63,6 +64,16 @@ export class StatsController {
     @Get(STATS_ROUTES.GET_SYSTEM_STATS)
     public async getSystemStats(): Promise<GetSystemStatsResponseDto> {
         const response = await this.statsService.getSystemStats();
+        const data = errorHandler(response);
+
+        return {
+            response: data,
+        };
+    }
+
+    @Get(STATS_ROUTES.GET_OBSERVATORY)
+    public async getObservatory(): Promise<GetObservatoryResponseDto> {
+        const response = await this.statsService.getObservatory();
         const data = errorHandler(response);
 
         return {

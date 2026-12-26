@@ -123,8 +123,7 @@ jobs:
           }
 
           registry="ghcr.io/raaad1on/remnanode"
-          tags=$( { resolve latest "$registry"; resolve "${{ github.ref_name }}" "$registry"; } \
-            | sed 's/^/-t /' | tr '\n' ' ')
+          tags=$(resolve "${{ github.ref_name }}" "$registry" | sed 's/^/-t /' | tr '\n' ' ')
 
           echo "→ $registry: $tags"
 
@@ -151,18 +150,17 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: v${{ github.ref_name }}
           generate_release_notes: true
-          make_latest: true
+          make_latest: false
           body: |
-            ## Custom Remnanode 3.4.6 with Xray Blackhole Status Code
+            ## Custom Remnanode 3.4.6 with observatory snapshot
 
-            Docker image with custom Xray build that keeps `statusCode` in the blackhole protocol.
-            The upstream freedom firewall reply is not used for this config contract.
-            Tag `3.4.1-custom.1` stays on the previous image.
+            Docker image with custom Xray that keeps `statusCode` in the blackhole protocol,
+            plus read-only `GET /node/stats/get-observatory`.
+            Tags `3.4.1-custom.1`, `3.4.6-custom-2` and `latest` stay on their current images.
 
             ### Docker Image
             ```bash
             docker pull ghcr.io/raaad1on/remnanode:${{ github.ref_name }}
-            docker pull ghcr.io/raaad1on/remnanode:latest
             ```
 
             ### Usage Example

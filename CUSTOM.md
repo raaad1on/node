@@ -1,8 +1,8 @@
 # Custom Remnawave Node
 
-Текущая сборка: `3.4.6-custom-2`.
+Текущая сборка: `3.4.6-custom-3`.
 
-Предыдущая сборка `3.4.1-custom.1` сохраняется отдельно и этим релизом не заменяется.
+Предыдущие сборки `3.4.6-custom-2` и `3.4.1-custom.1` сохраняются отдельно и этим релизом не заменяются. Тег `latest` остаётся на `3.4.6-custom-2`.
 
 ## Состав
 
@@ -38,10 +38,16 @@
 ```bash
 go test ./infra/conf ./proxy/blackhole ./core -count=1
 XRAY_BIN=./xray scripts/smoke-blackhole-204.sh
+npm run test:observatory
 ```
 
 Образы:
-- `ghcr.io/raaad1on/remnanode:3.4.6-custom-2`
-- `ghcr.io/raaad1on/remnanode:latest`
 
-Тег `3.4.1-custom.1` остаётся на предыдущем контейнере.
+- `ghcr.io/raaad1on/remnanode:3.4.6-custom-3` — текущая сборка с observatory
+- `ghcr.io/raaad1on/remnanode:3.4.6-custom-2`
+- `ghcr.io/raaad1on/remnanode:latest` — тот же контейнер, что `3.4.6-custom-2`
+- `ghcr.io/raaad1on/remnanode:3.4.1-custom.1`
+
+## Observatory
+
+`GET /node/stats/get-observatory` доступен с той же JWT-авторизацией, что у `/node/stats/get-system-stats`. Нода читает локальный `/debug/vars` по `metrics.listen` из текущего конфига Xray, порт метрик наружу не публикует и конфиг не меняет.

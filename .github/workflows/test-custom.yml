@@ -41,3 +41,21 @@ jobs:
         run: |
           chmod +x scripts/smoke-blackhole-204.sh
           XRAY_BIN="$GITHUB_WORKSPACE/xray" scripts/smoke-blackhole-204.sh
+
+  observatory-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out node
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Test observatory contract
+        run: npm run test:observatory

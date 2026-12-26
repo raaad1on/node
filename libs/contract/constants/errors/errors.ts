@@ -55,4 +55,9 @@ export const ERRORS = {
         message: 'Failed to get geocheck report',
         httpCode: 500,
     },
+    FAILED_TO_GET_OBSERVATORY: {
+        code: 'A019',
+        message: 'Failed to get observatory snapshot',
+        httpCode: 500,
+    },
 } as const;
