@@ -1,4 +1,4 @@
-import { TNodeSystemStats } from '@libs/contracts/models';
+import { TNodeSystemInfo, TNodeSystemStats } from '@libs/contracts/models';
 
 interface IXrayStats {
     numGoroutine: number;
@@ -24,13 +24,20 @@ export class GetSystemStatsResponseModel {
     public plugins: IPluginStats;
     public system: {
         stats: TNodeSystemStats;
+        info: TNodeSystemInfo;
     };
 
-    constructor(xrayInfo: IXrayStats | null, plugins: IPluginStats, systemStats: TNodeSystemStats) {
+    constructor(
+        xrayInfo: IXrayStats | null,
+        plugins: IPluginStats,
+        systemStats: TNodeSystemStats,
+        systemInfo: TNodeSystemInfo,
+    ) {
         this.xrayInfo = xrayInfo;
         this.plugins = plugins;
         this.system = {
             stats: systemStats,
+            info: systemInfo,
         };
     }
 }

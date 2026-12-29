@@ -5,7 +5,7 @@ import { XtlsApi } from '@remnawave/xtls-sdk';
 import { InjectXtls } from '@remnawave/xtls-sdk-nestjs';
 
 import { fail, ok, TResult } from '@common/types';
-import { getSystemStats } from '@common/utils/get-system-stats';
+import { getSystemInfo, getSystemStats } from '@common/utils/get-system-stats';
 import { fetchObservatorySnapshot, resolveMetricsDebugVarsUrl } from '@common/utils/observatory';
 import { ERRORS } from '@libs/contracts/constants';
 
@@ -84,6 +84,7 @@ export class StatsService {
                         ...systemStats,
                         interface: interfaceStats,
                     },
+                    getSystemInfo(),
                 ),
             };
         } catch (error) {
